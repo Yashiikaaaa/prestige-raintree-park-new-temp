@@ -1,8 +1,10 @@
 "use client";
 import EnquiryModal from "@/components/EnquiryModal";
 import { useState } from "react";
+import { useLeadTracking, LEAD_SOURCES } from "@/hooks/useLeadTracking";
 export default function Hero() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { trackButtonClick } = useLeadTracking();
 
   return (
     <section
@@ -63,7 +65,10 @@ export default function Hero() {
           {/* CTA Button */}
           <button
             className="bg-white text-primary text-base md:text-lg px-6 md:px-8 py-3 rounded-[4px] font-['Urbanist'] font-semibold cursor-pointer mx-auto md:mx-0 block md:inline-block"
-            onClick={() => setIsModalOpen(true)}
+            onClick={() => {
+              trackButtonClick(LEAD_SOURCES.HERO, "enquire_now");
+              setIsModalOpen(true);
+            }}
           >
             Enquire Now
           </button>
@@ -75,8 +80,7 @@ export default function Hero() {
         subtitle="Fill out the form below and our team will get back to you shortly."
         onClose={() => setIsModalOpen(false)}
         isOpen={isModalOpen}
-        openedEventTitle="Contact_form_opened_hero_banner"
-        submitEventTitle="Contact_form_submit_hero_banner"
+        leadSource={{ source: LEAD_SOURCES.HERO }}
       />
     </section>
   );

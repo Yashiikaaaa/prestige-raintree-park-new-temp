@@ -1,9 +1,11 @@
 "use client";
 import EnquiryModal from "@/components/EnquiryModal";
 import { useState } from "react";
+import { useLeadTracking, LEAD_SOURCES } from "@/hooks/useLeadTracking";
 
 export default function MasterPlan() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { trackButtonClick } = useLeadTracking();
   
   return (
     <>
@@ -23,7 +25,10 @@ export default function MasterPlan() {
             </div>
             <button
               className="bg-primary  hidden md:flex text-white px-6 md:px-8 py-3 rounded-[4px] font-semibold font-['Urbanist'] text-sm md:text-base transition-colors duration-300 shadow-md items-center gap-2 whitespace-nowrap cursor-pointer"
-              onClick={() => setIsModalOpen(true)}
+              onClick={() => {
+                trackButtonClick(LEAD_SOURCES.MASTER_PLAN, "download_brochure");
+                setIsModalOpen(true);
+              }}
             >
               <img src={"/download.svg"} className="w-5 h-5" />
               Download Brochure
@@ -57,7 +62,10 @@ export default function MasterPlan() {
           </div>
           <button
             className="bg-primary  md:hidden text-white mt-4.5 px-6 md:px-8 py-3 rounded-[4px] font-semibold font-['Urbanist'] text-sm md:text-base transition-colors duration-300 shadow-md flex flex-row items-center gap-2 whitespace-nowrap cursor-pointer"
-            onClick={() => setIsModalOpen(true)}
+            onClick={() => {
+              trackButtonClick(LEAD_SOURCES.MASTER_PLAN, "download_brochure");
+              setIsModalOpen(true);
+            }}
           >
             <img src={"/download.svg"} className="w-4.5 h-4.5 object-contain" />
             Download Brochure
@@ -69,8 +77,7 @@ export default function MasterPlan() {
         onClose={() => setIsModalOpen(false)}
         title="Download Brochure"
         subtitle="Enter your name and number to get the brochure download instantly"
-        openedEventTitle="Contact_form_opened_masterplan"
-        submitEventTitle="Contact_form_submit_masterplan"
+        leadSource={{ source: LEAD_SOURCES.MASTER_PLAN }}
       />
     </>
   );

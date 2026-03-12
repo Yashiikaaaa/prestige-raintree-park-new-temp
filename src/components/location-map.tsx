@@ -1,9 +1,11 @@
 "use client"
 
 import { useState } from "react"
+import { useLeadTracking, LEAD_SOURCES } from "@/hooks/useLeadTracking"
 
 export default function LocationMap() {
   const [activeCategory, setActiveCategory] = useState<string>("hospital")
+  const { trackLinkClick } = useLeadTracking()
 
   const categories = [
     { 
@@ -125,7 +127,9 @@ export default function LocationMap() {
               {/* Explore Button on Map */}
               <button className="absolute top-4 md:top-4 right-4 md:right-4 bg-primary text-white px-5 md:px-8 py-2 md:py-3 rounded-[4px] font-semibold font-['Urbanist'] text-sm md:text-[14px] transition-colors duration-300 shadow-lg cursor-pointer"
                 onClick={() => {
-                  window.open("https://maps.app.goo.gl/Dd83qd3jeCYTWWcF7", "_blank")
+                  const url = "https://maps.app.goo.gl/Dd83qd3jeCYTWWcF7";
+                  trackLinkClick(LEAD_SOURCES.LOCATION, "open_google_maps", url);
+                  window.open(url, "_blank")
                 }}
               >
                 Explore

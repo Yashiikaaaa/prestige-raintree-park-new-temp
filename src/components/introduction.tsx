@@ -2,10 +2,12 @@
 'use client'
 import EnquiryModal from "@/components/EnquiryModal"
 import { useState } from "react";
+import { useLeadTracking, LEAD_SOURCES } from "@/hooks/useLeadTracking";
 
 export default function Introduction() {
   const [isModalOpen, setIsModalOpen] =  useState(false);
   const [title, setTitle] = useState("Download Brochure");
+  const { trackButtonClick } = useLeadTracking();
 
   const cameraIcon = (
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke='#BC9043' xmlns="http://www.w3.org/2000/svg">
@@ -58,15 +60,19 @@ The residential towers are meticulously planned, designed to offer an impressive
             {/* Buttons */}
             <div className="flex gap-[11px] md:gap-4 flex-wrap mb-6 md:mb-8 w-full justify-between md:py-2 font-['Urbanist']">
               <button className="bg-primary text-md  text-white px-4 md:px-8 py-3 rounded-[4px] font-semibold transition-colors flex items-center justify-center gap-1 md:gap-2 shadow-md cursor-pointer min-w-[177px] flex-1 sm:flex-initial sm:w-auto md:min-w-[290px]"
-                onClick={()=>{setIsModalOpen(true)
+                onClick={()=>{
+                  trackButtonClick(LEAD_SOURCES.INTRODUCTION, "download_brochure");
+                  setIsModalOpen(true)
                   setTitle("Download Brochure")
                 }}>
                 <img src="/download.svg" alt="Brochure Icon" className="w-3.5 h-3.5 md:w-4.5 md:h-4.5" />
                 Download Brochure
               </button>
               <button className="border text-md border-primary text-primary px-8 py-3 rounded-[4px] font-semibold transition-colors flex items-center justify-center gap-1 md:gap-2 cursor-pointer min-w-[177px] flex-1 sm:flex-initial sm:w-auto md:min-w-[290px]"
-                  onClick={()=>{setIsModalOpen(true)
-                  setTitle("Virtual Tour")
+                  onClick={()=>{
+                    trackButtonClick(LEAD_SOURCES.INTRODUCTION, "virtual_tour");
+                    setIsModalOpen(true)
+                    setTitle("Virtual Tour")
                   }}  >
                 {/* <img src="/camera.svg" alt="Virtual Tour Icon" className="w-3.5 h-3.5 md:w-4.5 md:h-4.5" /> */}
                 {cameraIcon}
@@ -99,8 +105,7 @@ The residential towers are meticulously planned, designed to offer an impressive
       onClose={() => setIsModalOpen(false)}
       title={title}
       subtitle={title === "Download Brochure" ? "Enter your name and number to get the brochure download instantly" : "Experience a virtual tour of our premium villa plots."}
-      openedEventTitle = {title === "Download Brochure" ? "Contact_form_opend_overview_1" : "Contact_form_opend_overview_2"}
-      submitEventTitle = {title === "Download Brochure" ? "Contact_form_submit_overview_1" : "Contact_form_submit_overview_2"}
+      leadSource={{ source: LEAD_SOURCES.INTRODUCTION }}
     />
     </>
   )

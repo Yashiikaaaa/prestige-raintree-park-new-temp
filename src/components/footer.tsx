@@ -1,8 +1,10 @@
 "use client";
+import { useLeadTracking, LEAD_SOURCES } from "@/hooks/useLeadTracking";
 export default function Footer() {
+  const { trackButtonClick, trackLinkClick } = useLeadTracking();
   const handleCallClick = () => {
     const phoneNumber = "+919353329893";
-    // use location.href to invoke the dialer (works on mobile)
+    trackButtonClick(LEAD_SOURCES.FOOTER, "call_us");
     window.location.href = `tel:${phoneNumber}`;
   };
 
@@ -92,7 +94,9 @@ export default function Footer() {
   <button
     className="border text-md border-primary text-primary px-8 py-3 rounded-[4px] font-semibold transition-colors flex items-center gap-2 cursor-pointer min-w-[177px] flex-1 sm:flex-initial sm:w-auto justify-center"
     onClick={() => {
-      window.open("https://wa.me/+919353329893", "_blank");
+      const url = "https://wa.me/+919353329893";
+      trackLinkClick(LEAD_SOURCES.FOOTER, "whatsapp", url);
+      window.open(url, "_blank");
     }}
   >
     <img

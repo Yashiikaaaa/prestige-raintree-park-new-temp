@@ -1,16 +1,20 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import ReactGA from "react-ga4";
 import toast from "react-hot-toast";
+import { useLeadTracking, LEAD_SOURCES } from "@/hooks/useLeadTracking";
+
+interface LeadSource {
+  source: string;
+  propertyType?: string;
+}
 
 interface EnquiryModalProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
   subtitle?: string;
-  openedEventTitle?: string;
-  submitEventTitle?: string;
+  leadSource?: LeadSource;
 }
 
 export default function EnquiryModal({
@@ -18,37 +22,18 @@ export default function EnquiryModal({
   onClose,
   title = "Download Brochure",
   subtitle = "Enter your name and number to download the brochure instantly",
-  openedEventTitle = "contact_form_opened",
-  submitEventTitle = "contact_form_submit",
+  leadSource,
 }: EnquiryModalProps) {
-  // initialize GA (client-side only)
-  const GA_MEASUREMENT_ID =
-    process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "G-3J8R39GCCX";
-  useEffect(() => {
-    if (GA_MEASUREMENT_ID) {
-      ReactGA.initialize(GA_MEASUREMENT_ID);
-    }
-  }, [GA_MEASUREMENT_ID]);
+  const { trackFormOpen, trackFormSubmission } = useLeadTracking();
 
   // track modal open
   useEffect(() => {
-    if (GA_MEASUREMENT_ID && isOpen) {
-      ReactGA.event({
-        category: "Engagement",
-        action: openedEventTitle,
-        label: title,
-      });
+    if (isOpen) {
+      const src = leadSource?.source ?? LEAD_SOURCES.UNKNOWN;
+      trackFormOpen(src, "form_open", leadSource?.propertyType);
     }
-  }, [GA_MEASUREMENT_ID, isOpen, title]);
-  useEffect(() => {
-    if (GA_MEASUREMENT_ID && isOpen) {
-      ReactGA.event({
-        category: "Engagement",
-        action: "contact_form_opened",
-        label: title,
-      });
-    }
-  }, [GA_MEASUREMENT_ID, isOpen, title]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -56,7 +41,7 @@ export default function EnquiryModal({
     phone: "",
   });
 
-  
+
   const [loading, setLoading] = useState(false);
 
   const isFormValid = useMemo(() => {
@@ -89,7 +74,7 @@ export default function EnquiryModal({
       phoneNumber: phoneNumber.trim(),
       campaign: true,
       projectId: "",
-      projectName: "Prestige Evergreen",
+      projectName: "Prestige Raintree Park",
       currentAgent: "Rishu",
       utmDetails: {
         source: utmParams.utmSource || null,
@@ -118,23 +103,12 @@ export default function EnquiryModal({
       const result = await response.json();
       console.log("Success:", result);
 
-      // GA conversion event on successful submit
-      if (GA_MEASUREMENT_ID) {
-        ReactGA.event({
-          category: "Conversion",
-          action: submitEventTitle,
-          label: title,
-          value: 1,
-        });
-      }
-      if (GA_MEASUREMENT_ID) {
-        ReactGA.event({
-          category: "Conversion",
-          action: "contact_form_submit",
-          label: title,
-          value: 1,
-        });
-      }
+      // GA conversion event on successful submit (only fires on 200 OK)
+      trackFormSubmission(
+        leadSource?.source ?? LEAD_SOURCES.UNKNOWN,
+        "form_submit",
+        leadSource?.propertyType
+      );
 
       // reset form
       setFormData({
@@ -143,9 +117,9 @@ export default function EnquiryModal({
         phone: "",
       });
 
-      
-       toast.success("We received your info. Expect a response soon!");
-    onClose();
+
+      toast.success("We received your info. Expect a response soon!");
+      onClose();
     } catch (error) {
       console.error("Error submitting form:", error);
       toast.error("Something went wrong. Please try again later.");

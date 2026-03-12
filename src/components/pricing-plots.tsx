@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect } from "react"
 import EnquiryModal from "@/components/EnquiryModal"
+import { useLeadTracking, LEAD_SOURCES, PROPERTY_TYPES } from "@/hooks/useLeadTracking"
 
 export default function PricingPlots() {
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -10,13 +11,15 @@ export default function PricingPlots() {
   const [activeIndex, setActiveIndex] = useState(0)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [clickedIndex, setClickedIndex] = useState<number | null>(null)
+  const [selectedPropertyType, setSelectedPropertyType] = useState<string | undefined>(undefined)
+  const { trackButtonClick } = useLeadTracking()
   const plots = [
 
-{ price: "₹2 Cr+", size: "2 BHK (1200 Sq. Ft)" },
-{ price: "₹2.5 Cr+", size: "3 BHK (1500 Sq. Ft)" },
-{ price: "₹3 Cr+", size: "3 BHK (1750–1950 Sq. Ft)" },
-{ price: "₹3.4 Cr+", size: "3 BHK (2000–2050 Sq. Ft)" },
-{ price: "₹3.8 - 4.2 Cr+", size: "4 BHK (2300–2500 Sq. Ft)" },
+{ price: "₹2 Cr+", size: "2 BHK (1200 Sq. Ft)", propertyType: PROPERTY_TYPES.BHK2 },
+{ price: "₹2.5 Cr+", size: "3 BHK (1500 Sq. Ft)", propertyType: PROPERTY_TYPES.BHK3 },
+{ price: "₹3 Cr+", size: "3 BHK (1750–1950 Sq. Ft)", propertyType: PROPERTY_TYPES.BHK3 },
+{ price: "₹3.4 Cr+", size: "3 BHK (2000–2050 Sq. Ft)", propertyType: PROPERTY_TYPES.BHK3 },
+{ price: "₹3.8 - 4.2 Cr+", size: "4 BHK (2300–2500 Sq. Ft)", propertyType: PROPERTY_TYPES.BHK4 },
 ];
 
   const checkScroll = () => {
@@ -95,8 +98,11 @@ export default function PricingPlots() {
                 </div>
 
                 <button className="w-full bg-primary text-white py-3 px-4 rounded-[4px] font-semibold text-lg font-['Urbanist'] cursor-pointer"
-                  onClick={() => {setIsModalOpen(true)
+                  onClick={() => {
+                    trackButtonClick(LEAD_SOURCES.PRICING, "get_pricing", plot.propertyType);
+                    setIsModalOpen(true)
                     setClickedIndex(index)
+                    setSelectedPropertyType(plot.propertyType)
                   }}
                 >
                   Get Pricing
@@ -179,8 +185,7 @@ export default function PricingPlots() {
       onClose={() => setIsModalOpen(false)}
       title="Get Pricing"
       subtitle="Enter your details to receive the pricing information for your selected plot."
-      openedEventTitle={clickedIndex !== null ? `Contact_form_opened_pricing_plot_${clickedIndex + 1}` : "Contact_form_opened_pricing_plot"}
-      submitEventTitle={clickedIndex !== null ? `Contact_form_submit_pricing_plot_${clickedIndex + 1}` : "Contact_form_submit_pricing_plot"}
+      leadSource={{ source: LEAD_SOURCES.PRICING, propertyType: selectedPropertyType }}
     />
     </>
   )
